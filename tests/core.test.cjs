@@ -84,22 +84,26 @@ test("add-ons, decimal amounts, merging, quantity changes and removal", () => {
   assert.equal(store.cart().length, 0);
 });
 
-test("WhatsApp message includes order details and delivery total", () => {
+test("WhatsApp messages follow the three order templates", () => {
   const store = createStore(), catalog = store.catalog();
   const lines = [store.resolve({ productId: "bean-1", sizeId: "eighth", addonIds: [], quantity: 2 })];
-  const order = { number: "AL-TEST", name: "عميل اختبار", phone: "01000000000", method: "delivery", address: "عنوان اختبار", fee: 2550, notes: "ملاحظة اختبار" };
-  const message = store.orderMessage(order, lines, catalog.settings);
-  for (const part of ["ALLAM COFFEE", "AL-TEST", "عميل اختبار", "1/8 كيلو", "الكمية: 2", "ملاحظة اختبار", store.money(20550, catalog.settings)]) assert.ok(message.includes(part));
-  const url = new URL(store.whatsappLink(catalog.settings.whatsapp, message));
-  assert.equal(url.hostname, "wa.me");
-  assert.equal(url.pathname, "/201113016663");
-  assert.equal(url.searchParams.get("text"), message);
-  const pickup = store.orderMessage({ ...order, method: "pickup" }, lines, catalog.settings);
-  assert.ok(pickup.includes("استلام من الكافيه"));
-  assert.ok(pickup.includes(store.money(18000, catalog.settings)));
-  const pending = store.orderMessage({ ...order, fee: null }, lines, catalog.settings);
-  assert.ok(pending.includes("تكلفة التوصيل: يحددها الكافيه"));
-  assert.ok(pending.includes("الإجمالي النهائي: يحدد بعد حساب التوصيل"));
+  const order = { number: "AL-TEST", phone: "01000000000", address: "عنوان اختبار", fee: 2550, table: "7" };
+  const start = `طلب جديد – كافيه\n\nطلب رقم #AL-TEST\n\nتفاصيل الطلب:\n\n- ${lines[0].product.name} × 2 — ١٨٠ جنيه`;
+  const cases = [
+    ["pickup", `${start}\n\nنوع الطلب: استلام من الفرع\n\nالإجمالي النهائي: ١٨٠ جنيه\n\nيرجى تجهيز الطلب.`],
+    ["dine-in", `${start}\n\nنوع الطلب: داخل الكافيه\n\nرقم الترابيزة: 7\n\nالإجمالي النهائي: ١٨٠ جنيه\n\nيرجى تجهيز الطلب للترابيزة رقم 7.`],
+    ["delivery", `${start}\n\nنوع الطلب: توصيل\n\nالعنوان: عنوان اختبار\n\nرقم الهاتف: 01000000000\n\nرسوم التوصيل: ٢٥٫٥ جنيه\n\nالإجمالي النهائي: ٢٠٥٫٥ جنيه`]
+  ];
+  for (const [method, expected] of cases) {
+    const message = store.orderMessage({ ...order, method }, lines, catalog.settings);
+    assert.equal(message, expected);
+    const url = new URL(store.whatsappLink(catalog.settings.whatsapp, message));
+    assert.equal(url.hostname, "wa.me");
+    assert.equal(url.pathname, "/201113016663");
+    assert.equal(url.searchParams.get("text"), expected);
+  }
+  const pending = store.orderMessage({ ...order, method: "delivery", fee: null }, lines, catalog.settings);
+  assert.equal(pending, null);
 });
 
 test("unavailable products and invalid options cannot be added", () => {

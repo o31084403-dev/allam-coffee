@@ -100,23 +100,24 @@ window.AllamStore = (() => {
     return String(value || "").replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) - (c <= "٩" ? 0x660 : 0x6f0))).replace(/[^0-9]/g, "").replace(/^00/, "");
   }
   function orderMessage(order, lines, settings) {
-    const subtotal = total(lines), fee = order.method === "delivery" ? order.fee : 0;
-    const feeKnown = Number.isFinite(fee);
-    const items = lines.map((l, i) => [
-      `${i + 1}. ${l.product.name}`,
-      l.size ? `الحجم أو الوزن: ${sizeLabel(l.size)}` : "",
-      l.addons.length ? `الإضافات: ${l.addons.map(a => a.name).join("، ")}` : "الإضافات: بدون",
-      `الكمية: ${l.quantity}`,
-      `سعر الوحدة: ${money(l.unit, settings)}`,
-      `إجمالي المنتج: ${money(l.total, settings)}`
-    ].filter(Boolean).join("\n")).join("\n\n");
-    return ["ALLAM COFFEE", `رقم الطلب: ${order.number}`, `اسم العميل: ${order.name}`, `رقم الهاتف: ${order.phone}`,
-      `طريقة الاستلام: ${order.method === "delivery" ? "توصيل" : "استلام من الكافيه"}`,
-      `عنوان التوصيل: ${order.method === "delivery" ? order.address : "لا ينطبق"}`,
-      "", "تفاصيل الطلب", items, "", `إجمالي المنتجات: ${money(subtotal, settings)}`,
-      `تكلفة التوصيل: ${feeKnown ? money(fee, settings) : "يحددها الكافيه"}`,
-      `الإجمالي النهائي: ${feeKnown ? money(subtotal + fee, settings) : "يحدد بعد حساب التوصيل"}`,
-      `ملاحظات العميل: ${order.notes || "لا توجد"}`].join("\n");
+    const pounds = value => `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(value / 100)} جنيه`;
+    const items = lines.map(l => `- ${l.product.name} × ${l.quantity} — ${pounds(l.total)}`).join("\n");
+    const parts = ["طلب جديد – كافيه", `طلب رقم #${order.number}`, `تفاصيل الطلب:\n\n${items}`];
+    let final = total(lines);
+    if (order.method === "delivery") {
+      if (!Number.isFinite(order.fee)) return null;
+      parts.push("نوع الطلب: توصيل", `العنوان: ${order.address}`, `رقم الهاتف: ${order.phone}`);
+      parts.push(`رسوم التوصيل: ${pounds(order.fee)}`);
+      final += order.fee;
+    } else if (order.method === "dine-in") {
+      parts.push("نوع الطلب: داخل الكافيه", `رقم الترابيزة: ${order.table}`);
+    } else {
+      parts.push("نوع الطلب: استلام من الفرع");
+    }
+    parts.push(`الإجمالي النهائي: ${pounds(final)}`);
+    if (order.method === "dine-in") parts.push(`يرجى تجهيز الطلب للترابيزة رقم ${order.table}.`);
+    else if (order.method !== "delivery") parts.push("يرجى تجهيز الطلب.");
+    return parts.join("\n\n");
   }
   function whatsappLink(number, message) { return `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(message)}`; }
   return { KEYS, escape, catalog, cents, money, sizeLabel, priceLabel, id, imageUrl, resolve, cart, saveCart, addLine, changeLine, total, saveCatalog, resetCatalog, waNumber, orderMessage, whatsappLink };
