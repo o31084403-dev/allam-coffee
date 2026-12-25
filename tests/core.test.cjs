@@ -55,9 +55,11 @@ test("customer-facing size labels and exact price ranges", () => {
   assert.equal(store.sizeLabel({ name: "L" }), "الحجم الكبير");
   const single = catalog.products.find(p => p.id === "hot-4");
   assert.equal(single.sizes.length, 1);
-  assert.equal(store.priceLabel(single, catalog.settings), store.money(7000, catalog.settings));
+  assert.equal(store.priceLabel(single, catalog.settings), `D ${store.money(7000, catalog.settings)}`);
+  const hot = catalog.products.find(p => p.id === "hot-1");
+  assert.equal(store.priceLabel(hot, catalog.settings), `S ${store.money(3500, catalog.settings)} و D ${store.money(4500, catalog.settings)}`);
   const multiple = catalog.products.find(p => p.id === "iced-4");
-  assert.ok(store.priceLabel(multiple, catalog.settings).includes(store.money(8500, catalog.settings)));
+  assert.equal(store.priceLabel(multiple, catalog.settings), `MD ${store.money(7000, catalog.settings)} و L ${store.money(8500, catalog.settings)}`);
 });
 
 test("add-ons, decimal amounts, merging, quantity changes and removal", () => {

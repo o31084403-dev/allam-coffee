@@ -33,8 +33,12 @@ window.AllamStore = (() => {
     const sizes = Array.isArray(product.sizes) ? product.sizes : [];
     const prices = (sizes.length ? sizes.map(s => cents(s.price)) : [cents(product.price)]).filter(Number.isFinite);
     if (!prices.length || prices.length !== (sizes.length || 1)) return "السعر غير متاح";
-    const low = Math.min(...prices), high = Math.max(...prices);
-    return low === high ? money(low, settings) : `من ${money(low, settings)} إلى ${money(high, settings)}`;
+    if (!sizes.length) return money(prices[0], settings);
+    return sizes.map((size, index) => {
+      const name = String(size.name || "").trim();
+      const label = /^(s|d|md|l)$/i.test(name) ? name.toUpperCase() : name;
+      return `${label} ${money(prices[index], settings)}`.trim();
+    }).join(" و ");
   }
   function id() {
     return globalThis.crypto?.randomUUID?.() || `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
