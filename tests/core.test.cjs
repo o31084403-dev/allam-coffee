@@ -49,7 +49,7 @@ test("drinks and add-ons match the menu prices and sizes", () => {
 
 test("customer-facing size labels and exact price ranges", () => {
   const store = createStore(), catalog = store.catalog();
-  assert.equal(store.sizeLabel({ name: "S" }), "سينجل");
+  assert.equal(store.sizeLabel({ name: "S" }), "سنجل");
   assert.equal(store.sizeLabel({ name: "D" }), "دبل");
   assert.equal(store.sizeLabel({ name: "MD" }), "الحجم المتوسط");
   assert.equal(store.sizeLabel({ name: "L" }), "الحجم الكبير");

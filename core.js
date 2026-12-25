@@ -26,7 +26,7 @@ window.AllamStore = (() => {
     return `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(value / 100)} ${settings.currency || "ج.م"}`;
   }
   function sizeLabel(size) {
-    const labels = { S: "سينجل", D: "دبل", MD: "الحجم المتوسط", L: "الحجم الكبير" };
+    const labels = { S: "سنجل", D: "دبل", MD: "الحجم المتوسط", L: "الحجم الكبير" };
     return labels[size?.name] || size?.name || "";
   }
   function priceLabel(product, settings) {
