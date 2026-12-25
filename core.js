@@ -86,6 +86,7 @@ window.AllamStore = (() => {
   }
   function orderMessage(order, lines, settings) {
     const subtotal = total(lines), fee = order.method === "delivery" ? order.fee : 0;
+    const feeKnown = Number.isFinite(fee);
     const items = lines.map((l, i) => [
       `${i + 1}. ${l.product.name}`,
       l.size ? `الحجم أو الوزن: ${l.size.name}` : "",
@@ -98,7 +99,8 @@ window.AllamStore = (() => {
       `طريقة الاستلام: ${order.method === "delivery" ? "توصيل" : "استلام من الكافيه"}`,
       `عنوان التوصيل: ${order.method === "delivery" ? order.address : "لا ينطبق"}`,
       "", "تفاصيل الطلب", items, "", `إجمالي المنتجات: ${money(subtotal, settings)}`,
-      `تكلفة التوصيل: ${money(fee, settings)}`, `الإجمالي النهائي: ${money(subtotal + fee, settings)}`,
+      `تكلفة التوصيل: ${feeKnown ? money(fee, settings) : "يحددها الكافيه"}`,
+      `الإجمالي النهائي: ${feeKnown ? money(subtotal + fee, settings) : "يحدد بعد حساب التوصيل"}`,
       `ملاحظات العميل: ${order.notes || "لا توجد"}`].join("\n");
   }
   function whatsappLink(number, message) { return `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(message)}`; }

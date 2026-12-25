@@ -88,9 +88,11 @@ h2, h3, p { margin-top: 0; }
 .text-button .icon, .back-link .icon { width: 18px; height: 18px; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .product-card { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
-.product-visual { height: 150px; background: linear-gradient(135deg, #e8d4b8, #f4e8d6); display: grid; place-items: center; color: #8a512b; }
+.product-visual { position: relative; height: 150px; background: linear-gradient(135deg, #e8d4b8, #f4e8d6); display: grid; place-items: center; color: #8a512b; }
 .product-visual > .icon { width: 48px; height: 48px; stroke-width: 1.25; }
 .product-visual img { width: 100%; height: 100%; object-fit: cover; }
+.photo-label { position: absolute; bottom: 6px; inset-inline-start: 6px; padding: 2px 7px; border-radius: 6px; background: #241610dc; color: #fff3e3; font-size: 11px; }
+.load-more { margin: 18px auto 0; display: flex; }
 .product-info { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 7px; }
 .product-info h3 { margin: 0; font-size: 21px; }
 .product-info p { margin: 0; color: var(--muted); font-size: 14px; }

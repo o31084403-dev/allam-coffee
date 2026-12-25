@@ -19,11 +19,24 @@ function createStore() {
 
 test("source bean prices and size selection", () => {
   const store = createStore(), catalog = store.catalog();
-  assert.equal(catalog.products.length, 21);
+  assert.equal(catalog.products.filter(p => p.categoryId === "beans").length, 21);
   const line = store.resolve({ productId: "bean-1", sizeId: "quarter", addonIds: [], quantity: 2 });
   assert.equal(line.unit, 18000);
   assert.equal(line.total, 36000);
   assert.equal(store.resolve({ productId: "bean-1", sizeId: "missing", quantity: 1 }), null);
+});
+
+test("drinks and add-ons match the menu prices and sizes", () => {
+  const store = createStore(), catalog = store.catalog();
+  const counts = Object.fromEntries(catalog.categories.map(c => [c.id, catalog.products.filter(p => p.categoryId === c.id).length]));
+  assert.deepEqual(JSON.parse(JSON.stringify(counts)), { hot: 33, iced: 16, frappe: 19, espresso: 5, smoothie: 4, mojito: 11, addons: 9, beans: 21 });
+  assert.equal(new Set(catalog.products.map(p => p.id)).size, catalog.products.length);
+  const turkish = store.resolve({ productId: "hot-1", sizeId: "S", addonIds: ["addons-5"], quantity: 2 });
+  assert.equal(turkish.unit, 6000);
+  assert.equal(turkish.total, 12000);
+  assert.equal(store.resolve({ productId: "iced-16", sizeId: "L", quantity: 1 }).unit, 12500);
+  assert.equal(store.resolve({ productId: "mojito-9", sizeId: "L", quantity: 1 }).unit, 10500);
+  for (const p of catalog.products) assert.ok(p.image.startsWith("assets/menu/") && fs.existsSync(path.join(__dirname, "..", p.image)));
 });
 
 test("add-ons, decimal amounts, merging, quantity changes and removal", () => {
@@ -61,11 +74,14 @@ test("WhatsApp message includes order details and delivery total", () => {
   const pickup = store.orderMessage({ ...order, method: "pickup" }, lines, catalog.settings);
   assert.ok(pickup.includes("استلام من الكافيه"));
   assert.ok(pickup.includes(store.money(18000, catalog.settings)));
+  const pending = store.orderMessage({ ...order, fee: null }, lines, catalog.settings);
+  assert.ok(pending.includes("تكلفة التوصيل: يحددها الكافيه"));
+  assert.ok(pending.includes("الإجمالي النهائي: يحدد بعد حساب التوصيل"));
 });
 
 test("unavailable products and invalid options cannot be added", () => {
   const store = createStore(), catalog = store.catalog();
-  catalog.products[0].available = false;
+  catalog.products.find(p => p.id === "bean-1").available = false;
   store.saveCatalog(catalog);
   assert.equal(store.addLine({ productId: "bean-1", sizeId: "eighth", quantity: 1 }), false);
   assert.equal(store.resolve({ productId: "bean-2", sizeId: "eighth", addonIds: ["unknown"], quantity: 1 }), null);

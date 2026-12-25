@@ -5,13 +5,14 @@
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby", "product-dialog-title");
   document.body.append(dialog);
-  let current = null, qty = 1;
+  let current = null, qty = 1, limit = 12;
   function card(p, data) {
     const img = S.imageUrl(p.image), category = data.categories.find(c => c.id === p.categoryId);
     const sizes = Array.isArray(p.sizes) ? p.sizes : [];
     const price = sizes.length ? Math.min(...sizes.map(s => S.cents(s.price)).filter(Number.isFinite)) : S.cents(p.price);
     const displayPrice = Number.isFinite(price) ? `${sizes.length > 1 ? "من " : ""}${S.money(price, data.settings)}` : "";
-    return `<article class="product-card"><div class="product-visual">${img ? `<img src="${e(img)}" alt="${e(p.name)}" loading="lazy">` : I.icon(category?.icon || "beans")}</div><div class="product-info"><h3>${e(p.name)}</h3>${p.description ? `<p>${e(p.description)}</p>` : ""}<strong class="price">${e(displayPrice)}</strong><button class="button button-dark" type="button" data-product-id="${e(p.id)}" ${p.available === false || !Number.isFinite(price) ? "disabled" : ""}>${p.available === false ? "غير متاح" : "اختيار المنتج"} ${I.icon("plus")}</button></div></article>`;
+    const illustrative = img.startsWith("assets/menu/");
+    return `<article class="product-card"><div class="product-visual">${img ? `<img src="${e(img)}" alt="${e(illustrative ? `صورة توضيحية لـ ${p.name}` : p.name)}" loading="lazy">${illustrative ? '<span class="photo-label">صورة توضيحية</span>' : ""}` : I.icon(category?.icon || "beans")}</div><div class="product-info"><h3>${e(p.name)}</h3>${p.description ? `<p>${e(p.description)}</p>` : ""}<strong class="price">${e(displayPrice)}</strong><button class="button button-dark" type="button" data-product-id="${e(p.id)}" ${p.available === false || !Number.isFinite(price) ? "disabled" : ""}>${p.available === false ? "غير متاح" : "اختيار المنتج"} ${I.icon("plus")}</button></div></article>`;
   }
   function render() {
     const data = S.catalog();
@@ -21,13 +22,15 @@
     document.getElementById("menu-title").textContent = selected ? data.categories.find(c => c.id === selected).name : "قائمة المنتجات";
     document.getElementById("all-products").hidden = !selected;
     const list = data.products.filter(p => !selected || p.categoryId === selected);
-    products.innerHTML = list.length ? list.map(p => card(p, data)).join("") : `<div class="empty-state"><span class="category-icon">${I.icon("hot")}</span><p>${selected ? "لا توجد منتجات في هذا القسم حتى الآن." : "ستظهر المنتجات هنا بعد إضافتها إلى ملف المنيو."}</p></div>`;
+    products.innerHTML = list.length ? list.slice(0, limit).map(p => card(p, data)).join("") : `<div class="empty-state"><span class="category-icon">${I.icon("hot")}</span><p>${selected ? "لا توجد منتجات في هذا القسم حتى الآن." : "ستظهر المنتجات هنا بعد إضافتها إلى ملف المنيو."}</p></div>`;
+    document.getElementById("load-more").hidden = list.length <= limit;
     const featured = data.products.filter(p => p.featured && p.available !== false);
     document.getElementById("featured").hidden = !!selected || !featured.length;
     document.getElementById("featured-grid").innerHTML = featured.map(p => card(p, data)).join("");
   }
   function selectCategory(id) {
     selected = id;
+    limit = 12;
     render();
     document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
   }
@@ -76,7 +79,8 @@
     if (product) openProduct(product.dataset.productId);
   });
   document.getElementById("all-products").addEventListener("click", () => selectCategory(""));
-  document.querySelector("[data-order-now]").addEventListener("click", () => { selected = ""; render(); });
+  document.getElementById("load-more").addEventListener("click", () => { limit += 12; render(); });
+  document.querySelector("[data-order-now]").addEventListener("click", () => { selected = ""; limit = 12; render(); });
   window.addEventListener("storage", render);
   render();
 })();
