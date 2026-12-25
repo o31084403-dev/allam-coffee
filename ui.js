@@ -6,10 +6,9 @@ window.AllamUI = (() => {
   const header = document.getElementById("site-header");
   const brand = `<a class="brand" href="index.html" aria-label="ALLAM COFFEE الرئيسية">${I.brand()}</a>`;
   const nav = `<nav class="site-nav" aria-label="التنقل الرئيسي">
-    <a class="${home ? "active" : ""}" href="${index || "#home"}">الرئيسية</a>
-    <a href="${index}#menu">المنيو</a>
-    <a href="${index || "index.html"}?category=beans#menu" data-go-category="beans">حبوب البن</a>
-    <a href="${index}#how-order">كيف تطلب</a>
+    <a class="${home ? "active" : ""}" href="${index}#home">الرئيسية</a>
+    <a href="${index}#menu" ${home ? "data-show-all" : ""}>المنيو</a>
+    <a href="${index}#categories">الأقسام</a>
   </nav>`;
   header.innerHTML = brand + nav + (page === "admin"
     ? `<a class="cart-trigger" href="index.html">${I.icon("grid")} الموقع</a>`
@@ -40,7 +39,7 @@ window.AllamUI = (() => {
     return `<span class="quantity"><button type="button" class="icon-button" aria-label="تقليل الكمية" ${attrs("minus")}>${I.icon("minus")}</button><output>${new Intl.NumberFormat("ar-EG").format(quantity)}</output><button type="button" class="icon-button" aria-label="زيادة الكمية" ${attrs("plus")}>${I.icon("plus")}</button></span>`;
   }
   function lineDetails(l, settings) {
-    const parts = [l.size?.name, l.addons.length ? `الإضافات: ${l.addons.map(a => a.name).join("، ")}` : ""].filter(Boolean);
+    const parts = [S.sizeLabel(l.size), l.addons.length ? `الإضافات: ${l.addons.map(a => a.name).join("، ")}` : "بدون إضافات"].filter(Boolean);
     return `<h3>${e(l.product.name)}</h3>${parts.length ? `<p>${e(parts.join(" · "))}</p>` : ""}<p>سعر الوحدة ${e(S.money(l.unit, settings))}</p>`;
   }
   let drawer;
@@ -55,7 +54,7 @@ window.AllamUI = (() => {
     count();
     if (!drawer) return;
     const data = S.catalog(), lines = S.cart(data);
-    drawer.querySelector("#cart-lines").innerHTML = lines.length ? lines.map(l => `<article class="cart-line">${lineDetails(l, data.settings)}<div class="cart-line-footer">${quantity(l.quantity, l.key)}<strong class="price">${e(S.money(l.total, data.settings))}</strong><button type="button" class="icon-button" data-cart-action="remove" data-key="${e(l.key)}" aria-label="حذف ${e(l.product.name)}">${I.icon("trash")}</button></div></article>`).join("") : `<div class="empty-state"><span class="category-icon">${I.icon("bag")}</span><p>سلتك فارغة حتى الآن.</p></div>`;
+    drawer.querySelector("#cart-lines").innerHTML = lines.length ? lines.map(l => `<article class="cart-line">${lineDetails(l, data.settings)}<div class="cart-line-footer">${quantity(l.quantity, l.key)}<span>إجمالي المنتج <strong class="price">${e(S.money(l.total, data.settings))}</strong></span><button type="button" class="icon-button" data-cart-action="remove" data-key="${e(l.key)}" aria-label="حذف ${e(l.product.name)}">${I.icon("trash")}</button></div></article>`).join("") : `<div class="empty-state"><span class="category-icon">${I.icon("bag")}</span><p>سلتك فارغة حتى الآن.</p></div>`;
     drawer.querySelector("#cart-summary").innerHTML = `<div class="total-row"><strong>إجمالي المنتجات</strong><strong class="price">${e(S.money(S.total(lines), data.settings))}</strong></div>${lines.length ? `<a class="button button-dark full-width" href="checkout.html">إتمام الطلب ${I.icon("arrow")}</a>` : `<button class="button button-light full-width" type="button" data-close-dialog>متابعة التصفح</button>`}`;
   }
   document.addEventListener("click", event => {

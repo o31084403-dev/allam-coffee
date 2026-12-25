@@ -25,6 +25,17 @@ window.AllamStore = (() => {
   function money(value, settings = catalog().settings) {
     return `${new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(value / 100)} ${settings.currency || "ج.م"}`;
   }
+  function sizeLabel(size) {
+    const labels = { S: "سينجل", D: "دبل", MD: "الحجم المتوسط", L: "الحجم الكبير" };
+    return labels[size?.name] || size?.name || "";
+  }
+  function priceLabel(product, settings) {
+    const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+    const prices = (sizes.length ? sizes.map(s => cents(s.price)) : [cents(product.price)]).filter(Number.isFinite);
+    if (!prices.length || prices.length !== (sizes.length || 1)) return "السعر غير متاح";
+    const low = Math.min(...prices), high = Math.max(...prices);
+    return low === high ? money(low, settings) : `من ${money(low, settings)} إلى ${money(high, settings)}`;
+  }
   function id() {
     return globalThis.crypto?.randomUUID?.() || `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
   }
@@ -89,7 +100,7 @@ window.AllamStore = (() => {
     const feeKnown = Number.isFinite(fee);
     const items = lines.map((l, i) => [
       `${i + 1}. ${l.product.name}`,
-      l.size ? `الحجم أو الوزن: ${l.size.name}` : "",
+      l.size ? `الحجم أو الوزن: ${sizeLabel(l.size)}` : "",
       l.addons.length ? `الإضافات: ${l.addons.map(a => a.name).join("، ")}` : "الإضافات: بدون",
       `الكمية: ${l.quantity}`,
       `سعر الوحدة: ${money(l.unit, settings)}`,
@@ -104,5 +115,5 @@ window.AllamStore = (() => {
       `ملاحظات العميل: ${order.notes || "لا توجد"}`].join("\n");
   }
   function whatsappLink(number, message) { return `https://wa.me/${waNumber(number)}?text=${encodeURIComponent(message)}`; }
-  return { KEYS, escape, catalog, cents, money, id, imageUrl, resolve, cart, saveCart, addLine, changeLine, total, saveCatalog, resetCatalog, waNumber, orderMessage, whatsappLink };
+  return { KEYS, escape, catalog, cents, money, sizeLabel, priceLabel, id, imageUrl, resolve, cart, saveCart, addLine, changeLine, total, saveCatalog, resetCatalog, waNumber, orderMessage, whatsappLink };
 })();

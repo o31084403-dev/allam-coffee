@@ -36,7 +36,28 @@ test("drinks and add-ons match the menu prices and sizes", () => {
   assert.equal(turkish.total, 12000);
   assert.equal(store.resolve({ productId: "iced-16", sizeId: "L", quantity: 1 }).unit, 12500);
   assert.equal(store.resolve({ productId: "mojito-9", sizeId: "L", quantity: 1 }).unit, 10500);
-  for (const p of catalog.products) assert.ok(p.image.startsWith("assets/menu/") && fs.existsSync(path.join(__dirname, "..", p.image)));
+  const photos = catalog.products.map(p => p.image).filter(Boolean);
+  assert.equal(new Set(photos).size, photos.length);
+  for (const photo of photos) assert.ok(photo.startsWith("assets/menu/") && fs.existsSync(path.join(__dirname, "..", photo)));
+  const names = catalog.products.map(p => p.categoryId + ":" + p.name.trim());
+  assert.equal(new Set(names).size, names.length);
+  for (const p of catalog.products) {
+    assert.ok(p.name && p.description);
+    assert.ok(p.sizes?.length ? p.sizes.every(s => Number.isFinite(store.cents(s.price))) : Number.isFinite(store.cents(p.price)));
+  }
+});
+
+test("customer-facing size labels and exact price ranges", () => {
+  const store = createStore(), catalog = store.catalog();
+  assert.equal(store.sizeLabel({ name: "S" }), "سينجل");
+  assert.equal(store.sizeLabel({ name: "D" }), "دبل");
+  assert.equal(store.sizeLabel({ name: "MD" }), "الحجم المتوسط");
+  assert.equal(store.sizeLabel({ name: "L" }), "الحجم الكبير");
+  const single = catalog.products.find(p => p.id === "hot-4");
+  assert.equal(single.sizes.length, 1);
+  assert.equal(store.priceLabel(single, catalog.settings), store.money(7000, catalog.settings));
+  const multiple = catalog.products.find(p => p.id === "iced-4");
+  assert.ok(store.priceLabel(multiple, catalog.settings).includes(store.money(8500, catalog.settings)));
 });
 
 test("add-ons, decimal amounts, merging, quantity changes and removal", () => {
