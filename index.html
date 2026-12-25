@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241610">
+  <title>ALLAM COFFEE | علام كوفي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+  <div class="dark-top" id="home">
+    <header class="site-header" id="site-header"></header>
+    <main class="hero-wrap page-width">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-photo" role="img" aria-label="فنجان قهوة مزين برغوة الحليب وحبوب القهوة"></div>
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-eyebrow"><span class="eyebrow-line"></span> أهلاً بك في علام كوفي</div>
+          <h1 id="hero-title">قهوتك على <span>مزاجك</span></h1>
+          <p>اكتشف قائمة علام كوفي، واختر مشروباتك وبنّك المفضل، وأرسل طلبك بسهولة عبر واتساب.</p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#categories">تصفح المنيو <span data-icon="arrow"></span></a>
+            <a class="button button-outline" id="hero-whatsapp" href="#how-order" target="_blank" rel="noopener"><span data-icon="whatsapp"></span> تواصل واتساب</a>
+          </div>
+        </div>
+        <div class="photo-caption" aria-hidden="true"><span class="caption-line"></span><span dir="ltr">ALLAM COFFEE</span></div>
+      </section>
+    </main>
+  </div>
+  <div class="main-content page-width">
+    <section class="category-section" id="categories" aria-labelledby="categories-title">
+      <div class="section-heading">
+        <div><div class="section-kicker"><span></span> منيو علام</div><h2 id="categories-title">تصفح الأقسام</h2></div>
+        <p class="section-note" id="category-count"></p>
+      </div>
+      <div class="category-grid" id="category-grid"></div>
+    </section>
+    <section class="menu-section" id="featured" aria-labelledby="featured-title" hidden>
+      <div class="section-heading"><div><div class="section-kicker"><span></span> مفضلات العملاء</div><h2 id="featured-title">الأكثر طلباً</h2></div></div>
+      <div class="product-grid" id="featured-grid"></div>
+    </section>
+    <section class="menu-section" id="menu" aria-labelledby="menu-title">
+      <div class="section-heading menu-heading">
+        <div><div class="section-kicker"><span></span> اختياراتك</div><h2 id="menu-title">قائمة المنتجات</h2></div>
+        <button class="text-button" id="all-products" type="button" hidden>عرض الكل <span data-icon="arrow"></span></button>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+    <section class="how-section" id="how-order" aria-labelledby="how-title">
+      <div class="section-kicker"><span></span> خطوات بسيطة</div><h2 id="how-title">كيف تطلب؟</h2>
+      <div class="steps">
+        <div><b>٠١</b><h3>اختر منتجاتك</h3><p>تصفح الأقسام وحدد الحجم والإضافات المناسبة لك.</p></div>
+        <div><b>٠٢</b><h3>راجع سلتك</h3><p>اضبط الكميات وأدخل بيانات الاستلام أو التوصيل.</p></div>
+        <div><b>٠٣</b><h3>أرسل عبر واتساب</h3><p>أرسل رسالة الطلب من واتساب ليتابعها الكافيه.</p></div>
+      </div>
+      <a class="button button-dark order-now" href="#menu" data-order-now>اطلب الآن <span data-icon="arrow"></span></a>
+    </section>
+  </div>
+  <div id="dialog-root"></div>
+  <footer id="site-footer"></footer>
+  <script src="products.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="script.js"></script>
+</body>
+</html>

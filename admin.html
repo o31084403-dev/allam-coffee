@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#241610">
+  <title>لوحة الإدارة | ALLAM COFFEE</title><link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+  <header class="site-header inner-header" id="site-header"></header>
+  <main class="page-width inner-page admin-page">
+    <a class="back-link" href="index.html"><span data-icon="arrow"></span> العودة للموقع</a>
+    <div class="section-kicker"><span></span> إدارة علام كوفي</div><h1 class="page-title">لوحة الإدارة</h1>
+    <p class="muted">تُحفظ التعديلات في هذا المتصفح. نزّل ملف البيانات المحدث لنشرها على الموقع لجميع العملاء.</p>
+    <div class="admin-toolbar"><button class="button button-dark" id="export-data" type="button">تنزيل ملف المنتجات</button><button class="button button-light" id="reset-data" type="button">استعادة بيانات الملف</button></div>
+    <div class="admin-tabs" role="tablist" aria-label="أقسام الإدارة">
+      <button type="button" role="tab" data-tab="products" aria-selected="true">المنتجات</button>
+      <button type="button" role="tab" data-tab="categories" aria-selected="false">الأقسام</button>
+      <button type="button" role="tab" data-tab="settings" aria-selected="false">الإعدادات</button>
+    </div>
+    <div id="admin-content" class="admin-content" role="tabpanel"></div>
+  </main>
+  <div id="dialog-root"></div><footer id="site-footer"></footer>
+  <script src="products.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="ui.js"></script><script src="admin.js"></script>
+</body>
+</html>
